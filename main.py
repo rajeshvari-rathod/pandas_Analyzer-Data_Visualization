@@ -107,13 +107,49 @@ class SalesDataAnalyzer:
                 print("Enter your valid number")
 
     def generate_statistics(self):
+         
         try:
-            pass
+            print("******************************")
+            print("********** Generate Statistics **********")
+            print("1. Minimum Sales ")
+            print("2. Maximum Sales ")
+            print("3. Average of Sales ")
+            print("4. Median of Sales ")
+            print("5. Standard Deviation of Sales ")
+
+            choice=int(input("Enter your choice number (1-5)"))
+
+            if choice==1:
+                print("=== Minimum Sales ===")
+                print(self.ld_data['Sales'].min())
+
+            elif choice==2:
+                print("=== Maximum Sales ===")
+                print(self.ld_data['Sales'].max())
+
+            elif choice==3:
+                print("=== Average of Sales ===")
+                print(self.ld_data['Sales'].mean())
+
+            elif choice==4:
+                print("=== Median of Sales ===")
+                print(self.ld_data['Sales'].median())
+                
+            elif choice==5:
+                print("=== Standard Deviantion of Sales ===")
+                print(self.ld_data['Sales'].std())
+            else:
+                print("Invalid choice")  
+        
         except:
-            pass
+            print("Enter your valid number")
 
     def data_visulization(self):
         try:
+           if self.data is None:
+                print("Please Load the Dataset First!")
+                return
+
            print("******************************")
            print("********** Data Visulization **********")
            print("1. Bar Plot")
@@ -130,37 +166,99 @@ class SalesDataAnalyzer:
                 column = input("Enter your column for x-axis (e.g. Product)")
                 values = input("Enter numberic column for y-axis (e.g Sales)")
 
-                data=pd.dummy_csv("dummy.csv")
-                data.head(5)
-                num10 = data.nlargest(5,"Profit")
-                num10.set_index("Employee_Name")[['Profit','Sales']].plot(
-                    kind="bar",
-                    figsize=(10,10),
-                    
-                )
-                print(plt.legend())
-                print(plt.title("top 5 youger Employee"))
-                print(plt.ylabel("Employee_ID"))
-                print(plt.xlabel("Employee_Name"))
-                print(plt.xticks(rotation=30))
-                print(plt.grid(axis="both",linestyle="-",alpha=0.1))
-                print(plt.savefig("barchart.png"))
-                print(plt.show())
+                if column in self.data.columns and values in self.data.columns:
+                    data = self.data.groupby(column)[values].sum().sort_values(ascending=False)
+                    ax=data.plot(kind="bar", title=f"{values} by {column}")
+                    plt.xlabel(column)
+                    plt.ylabel(values)
+                    plt.xticks(rotation=45)
+                    plt.tight_layout()
+                    self.graph = ax.get_figure()
+                    plt.show()
+                    return self.graph
+                else:
+                    print("Invalid column name!")
+
 
            elif choice == 2:
-               pass
+                x = input("Enter X-axis column (e.g. Date): ")
+                y = input("Enter Y-axis column (e.g. Sales): ")
+
+                if x in self.data.columns and y in self.data.columns:
+                    data = self.data.groupby(x)[y].sum().sort_index()
+                    data.plot(kind="line", marker=".", title=f"{y} by {x}")
+                    plt.xlabel(x)
+                    plt.ylabel(y)
+                    plt.grid(True, alpha=0.3)
+                    plt.tight_layout()
+                    plt.show()
+                    return self.graph
+                    
+                else:
+                    print("Invalid column name!")
+
 
            elif choice == 3:
-               pass
+                x = input("Enter X-axis column (e.g. Quantity): ")
+                y = input("Enter Y-axis column (e.g. Sales): ")
+
+                if x in self.data.columns and y in self.data.columns:
+                    self.data.plot(kind="scatter", x=x, y=y, title=f"{y} vs {x}")
+                    plt.xlabel(x)
+                    plt.ylabel(y)
+                    plt.grid(True, alpha=0.3)
+                    plt.tight_layout()
+                    plt.show()
+                    return self.graph
+                else:
+                    print("Invalid column name!")
+
 
            elif choice == 4:
-               pass
+                column = input("Enter category column (e.g. Region): ")
+                value = input("Enter numeric column (e.g. Sales): ")
+
+                if column in self.data.columns and value in self.data.columns:
+                    data = self.data.groupby(column)[value].sum()
+                    data.plot(kind="pie", autopct="%1.2f%%", title=f"{value} by {column}")
+                    plt.ylabel("")
+                    plt.tight_layout()
+                    plt.show()
+                    return self.graph
+                else:
+                    print("Invalid column name!")
 
            elif choice == 5:
-               pass
+               column = input("Enter numeric column (e.g. Sales): ")
+
+               if column in self.data.columns:
+                    self.data[column].dropna().plot(
+                        kind="hist", bins=10, edgecolor="black",
+                        title=f"Distribution of {column}")
+                    plt.xlabel(column)
+                    plt.ylabel("Frequency")
+                    plt.grid(axis="y", alpha=0.3)
+                    plt.tight_layout()
+                    plt.show()
+                    return self.graph
+               else:
+                    print("Invalid column name!")
+
 
            elif choice == 6:
-               pass
+                required = ["Region", "Sales", "Profit"]
+
+                if all(column in self.data.columns for column in required):
+                    df = self.data.groupby("Region")[["Sales", "Profit"]].sum()
+                    df.plot(kind="bar", stacked=True, title="Sales and Profit by Region")
+                    plt.xlabel("Region")
+                    plt.ylabel("Amount")
+                    plt.tight_layout()
+                    self.graph = plt.gcf()
+                    plt.show()
+                    return self.graph
+                else:
+                    print("CSV must contain Region, Sales, and Profit columns.")
 
            else:
                 print("Invalid choice")     
