@@ -63,9 +63,38 @@ class SalesDataAnalyzer:
 
     def data_frame(self):  
         try:
-            pass
+          
+            print("=== DataFrame Operations ===")
+            print("1. Sum of Sales")
+            print("2. Top 5 Products with Highest Sales")
+            print("3. Top 5 Products with Lowest Sales")
+            print("4. Region with Highest Sales")
+            print("5. Total Profit by Each Product")
+
+            choice = int(input("Enter your choice number (1-5)"))
+            print()
+
+
+            if choice == 1 :
+                print(self.data['TotalSales'].sum())
+
+            elif choice == 2:
+                print(self.data.groupby("Product")["TotalSales"].sum().nlargest(5))
+
+            elif choice == 3:
+                print(self.data.groupby("Product")["TotalSales"].sum().nsmallest(5))
+
+            elif choice == 4:
+                print(self.data.groupby("Region")["TotalSales"].sum().nlargest(1))
+
+            elif choice == 5 :
+                print(self.data.groupby('Product')['Profit'].sum())
+
+            else:
+                print("Invalid choice") 
         except:
-            pass  
+                print("Enter your valid number")  
+
 
     def handal_missingdata(self):
         try:
